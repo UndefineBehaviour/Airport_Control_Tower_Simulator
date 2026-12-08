@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050a13">
+  <meta name="ui-version" content="2.2">
+  <title>Airport Control Tower</title>
+  <link rel="stylesheet" href="css/tower.css?v=2.2">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div><div class="brand-name">TOWER</div><div class="brand-sub">Air traffic control</div></div>
+    </div>
+    <nav id="tabs" class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab active" role="tab" data-tab="dashboard" aria-selected="true"><span class="tab-key">1</span>Dashboard</button>
+      <button class="tab" role="tab" data-tab="radar" aria-selected="false"><span class="tab-key">2</span>Radar</button>
+      <button class="tab" role="tab" data-tab="flights" aria-selected="false"><span class="tab-key">3</span>Flights</button>
+      <button class="tab" role="tab" data-tab="queues" aria-selected="false"><span class="tab-key">4</span>Queues</button>
+      <button class="tab" role="tab" data-tab="schedule" aria-selected="false"><span class="tab-key">5</span>Schedule</button>
+      <button class="tab" role="tab" data-tab="routes" aria-selected="false"><span class="tab-key">6</span>Routes</button>
+      <button class="tab" role="tab" data-tab="runways" aria-selected="false"><span class="tab-key">7</span>Runways</button>
+      <button class="tab" role="tab" data-tab="emergency" aria-selected="false"><span class="tab-key">8</span>Emergencies</button>
+      <button class="tab" role="tab" data-tab="analytics" aria-selected="false"><span class="tab-key">9</span>Analytics</button>
+    </nav>
+    <div class="top-actions">
+      <div class="clock-chip"><span id="live-dot" class="live-dot"></span><span id="clock" class="clock">T+0m</span></div>
+      <div class="btn-group">
+        <button id="btn-tick" class="btn">Tick</button>
+        <button id="btn-auto" class="btn">Auto run: off</button>
+        <button id="btn-undo" class="btn">Undo</button>
+        <button id="btn-reset" class="btn btn-danger">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="alerts" class="alerts" aria-live="polite"></div>
+  <div id="banner" class="banner hidden" role="alert"></div>
+
+  <!-- DASHBOARD -->
+  <main id="tab-dashboard" class="view">
+    <section id="tiles" class="tiles" aria-label="Key numbers"></section>
+    <section class="card span-7">
+      <div class="card-head"><h2>Airfield</h2><span class="muted small">Runways and gates</span></div>
+      <div id="runways" class="runway-list"></div>
+      <div id="gates" class="gate-grid"></div>
+    </section>
+    <section class="card span-5">
+      <div class="card-head"><h2>Statistics</h2></div>
+      <dl id="stats" class="stats"></dl>
+    </section>
+    <section class="card span-7">
+      <div class="card-head"><h2>Waiting flights</h2><span class="muted small">In scheduled-time order, click a row to track it</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Flight</th><th>Airline</th><th>Route</th><th>Type</th><th>Priority</th><th>Fuel</th><th>Time</th><th>Status</th></tr></thead>
+          <tbody id="waiting"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card span-5">
+      <div class="card-head"><h2>Event log</h2><span class="muted small" id="log-count"></span></div>
+      <div class="toolbar"><input id="log-filter" placeholder="Filter the log, e.g. emergency" autocomplete="off" aria-label="Filter the event log"></div>
+      <ul id="log" class="log"></ul>
+    </section>
+  </main>
+
+  <!-- RADAR -->
+  <main id="tab-radar" class="view view-radar hidden">
+    <section class="card radar-stage">
+      <canvas id="radar-canvas" aria-label="Radar screen"></canvas>
+      <div class="overlay overlay-tl">
+        <input id="radar-search" placeholder="Find flight ID, press Enter" autocomplete="off" aria-label="Find a flight">
+        <button id="radar-zoom-in" class="btn btn-icon" title="Zoom in" aria-label="Zoom in">+</button>
+        <button id="radar-zoom-out" class="btn btn-icon" title="Zoom out" aria-label="Zoom out">&minus;</button>
+        <button id="radar-reset" class="btn" title="Reset view">Reset view</button>
+      </div>
+      <div class="overlay overlay-tr" id="radar-count">0 aircraft</div>
+      <div class="overlay overlay-bl" id="radar-legend"></div>
+      <div class="overlay overlay-br">Scroll to zoom, drag to pan, click an aircraft. Altitude and speed are simulated.</div>
+    </section>
+    <aside class="card details" id="flight-details" aria-live="polite"></aside>
+  </main>
+
+  <!-- FLIGHTS -->
+  <main id="tab-flights" class="view view-flights hidden">
+    <div class="col-side">
+      <section class="card">
+        <div class="card-head"><h2>Add flight</h2></div>
+        <div class="form-grid">
+          <label class="field">Flight ID<input id="add-id" placeholder="e.g. AI-250" autocomplete="off"></label>
+          <label class="field">Airline<input id="add-airline" list="airline-list" placeholder="Air India" autocomplete="off"></label>
+          <datalist id="airline-list"><option value="Air India"><option value="IndiGo"><option value="Vistara"><option value="SpiceJet"><option value="Akasa Air"></datalist>
+          <label class="field">Type<select id="add-type"><option value="ARRIVAL">Arrival (lands here)</option><option value="DEPARTURE">Departure (leaves here)</option></select></label>
+          <label class="field">Other city<select id="add-city"></select></label>
+          <label class="field">Priority<select id="add-priority"><option>NORMAL</option><option>VIP</option><option>CARGO</option><option>EMERGENCY</option></select></label>
+          <label class="field">Fuel %<input id="add-fuel" type="number" min="0" max="100" value="70"></label>
+          <label class="field">Time (T+ minutes)<input id="add-time" type="number" min="0" value="30"></label>
+        </div>
+        <div class="actions">
+          <button id="add-submit" class="btn on">Add flight</button>
+          <button id="add-random" class="btn">Add random flight</button>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Search</h2></div>
+        <div class="toolbar">
+          <select id="search-mode" aria-label="Search method">
+            <option value="ID">By ID (hash table)</option><option value="TIME">By time (binary search)</option><option value="AIRLINE">By airline (linear search)</option>
+          </select>
+          <input id="search-q" placeholder="Search value" autocomplete="off" aria-label="Search value">
+          <button id="search-go" class="btn">Search</button>
+        </div>
+        <div id="search-result" class="search-result hidden"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Hash table</h2><button id="hash-toggle" class="btn">Show hash table</button></div>
+        <div id="hash-info" class="chips"></div>
+        <pre id="hash-dump" class="lookup hash-dump hidden"></pre>
+      </section>
+    </div>
+    <div class="col-main">
+      <section class="card">
+        <div class="card-head"><h2>All flights</h2><span class="muted small" id="flt-count"></span></div>
+        <div class="toolbar">
+          <input id="flt-search" placeholder="Filter ID, airline or city" autocomplete="off" aria-label="Filter flights">
+          <select id="flt-type" aria-label="Type"><option value="">All types</option><option>ARRIVAL</option><option>DEPARTURE</option></select>
+          <select id="flt-priority" aria-label="Priority"><option value="">All priorities</option><option>EMERGENCY</option><option>VIP</option><option>NORMAL</option><option>CARGO</option></select>
+          <select id="flt-phase" aria-label="State"><option value="">All states</option></select>
+        </div>
+        <div class="toolbar sortbar">
+          <span class="field-label inline">Sort by</span>
+          <select id="sort-field" aria-label="Sort field"><option value="TIME">Time</option><option value="DELAY">Delay</option><option value="PRIORITY">Priority</option></select>
+          <span class="field-label inline">using</span>
+          <select id="sort-algo" aria-label="Sorting algorithm"><option value="SHELL">Shell sort</option><option value="BUBBLE">Bubble sort</option><option value="INSERTION">Insertion sort</option><option value="SELECTION">Selection sort</option></select>
+          <button id="sort-apply" class="btn">Sort</button>
+          <button id="sort-clear" class="btn hidden">Clear sort</button>
+        </div>
+        <div id="sort-info" class="sort-info hidden"></div>
+        <div class="table-wrap tall">
+          <table id="flt-table">
+            <thead><tr>
+              <th data-sort="flightId">Flight</th><th data-sort="airline">Airline</th><th data-sort="origin">From</th><th data-sort="destination">To</th>
+              <th data-sort="phase">State</th><th data-sort="altitudeFt">Altitude</th><th data-sort="fuelPercent">Fuel</th>
+              <th data-sort="delayMinutes">Delay</th><th data-sort="etaMinute">ETA</th>
+            </tr></thead>
+            <tbody id="flt-body"></tbody>
+          </table>
+        </div>
+      </section>
+      <aside class="card details" id="flt-details"></aside>
+    </div>
+  </main>
+
+  <!-- QUEUES -->
+  <main id="tab-queues" class="view hidden">
+    <section id="q-landing" class="card span-6"></section>
+    <section id="q-takeoff" class="card span-6"></section>
+    <section id="q-priority" class="card span-6"></section>
+    <section id="q-boarding" class="card span-6"></section>
+    <section id="q-history" class="card span-8"></section>
+    <section id="q-rotation" class="card span-4"></section>
+  </main>
+
+  <!-- SCHEDULE -->
+  <main id="tab-schedule" class="view hidden">
+    <section class="card span-12">
+      <div class="card-head"><h2>Runway timeline</h2><span class="muted small" id="tl-summary"></span></div>
+      <div class="legend" id="tl-legend"></div>
+      <div class="timeline-wrap"><canvas id="tl-canvas" class="canvas-timeline"></canvas><div id="tl-tip" class="tip hidden"></div></div>
+    </section>
+    <section class="card conflicts">
+      <div class="card-head"><h2>Runway conflicts</h2></div>
+      <ul id="tl-conflicts" class="log"></ul>
+    </section>
+    <section class="card conflicts">
+      <div class="card-head"><h2>Flights without a runway</h2></div>
+      <ul id="tl-unassigned" class="log"></ul>
+    </section>
+    <section class="card span-12">
+      <div class="card-head"><h2>Schedule tree (binary search tree)</h2><span class="muted small">Waiting flights, keyed by scheduled time</span></div>
+      <div class="toolbar">
+        <div class="seg" id="bst-seg" role="group" aria-label="Traversal order">
+          <button data-order="INORDER" class="on">In-order</button><button data-order="PREORDER">Pre-order</button><button data-order="POSTORDER">Post-order</button>
+        </div>
+        <span class="muted small" id="bst-label"></span>
+      </div>
+      <div id="bst-summary" class="tiles tiles-small"></div>
+      <div class="table-wrap"><table><thead><tr><th>#</th><th>Flight</th><th>Time</th><th>Type</th><th>Priority</th><th>Fuel</th></tr></thead><tbody id="bst-body"></tbody></table></div>
+    </section>
+  </main>
+
+  <!-- ROUTES -->
+  <main id="tab-routes" class="view hidden">
+    <section class="card span-8">
+      <div class="card-head"><h2>Route map</h2><span class="muted small" id="rt-graph-info"></span></div>
+      <div class="toolbar">
+        <select id="rt-from" aria-label="Start airport"></select>
+        <span class="field-label inline">to</span>
+        <select id="rt-to" aria-label="Destination airport"></select>
+        <div id="rt-algos" class="btn-group">
+          <button class="btn" data-algo="BFS">BFS</button>
+          <button class="btn" data-algo="DFS">DFS</button>
+          <button class="btn" data-algo="DIJKSTRA">Dijkstra</button>
+          <button class="btn" data-algo="MST">Prim MST</button>
+        </div>
+      </div>
+      <canvas id="rt-canvas" class="route-canvas" aria-label="Airport network"></canvas>
+      <div id="rt-banner" class="route-banner">Pick an algorithm to run it on the network.</div>
+      <div class="actions">
+        <button id="rt-play" class="btn">Pause</button>
+        <button id="rt-step" class="btn">Step</button>
+        <button id="rt-reset" class="btn">Reset</button>
+      </div>
+    </section>
+    <section class="card span-4">
+      <div class="card-head"><h2>Result</h2></div>
+      <div id="rt-result" class="route-result muted">No run yet.</div>
+      <h3>Steps</h3>
+      <ol id="rt-steps" class="steps"></ol>
+    </section>
+  </main>
+
+  <!-- RUNWAYS -->
+  <main id="tab-runways" class="view hidden">
+    <section class="card span-12">
+      <div class="card-head"><h2>Runway rules</h2></div>
+      <p class="hint flush">A closed runway is never given a flight. A runway set to arrivals only or departures only takes just that traffic. At least one open runway must always accept arrivals. Every change can be undone.</p>
+    </section>
+    <div id="runway-control" class="rwy-grid"></div>
+  </main>
+
+  <!-- EMERGENCIES -->
+  <main id="tab-emergency" class="view view-emergency hidden">
+    <section class="card declare">
+      <div class="card-head"><h2>Declare emergency</h2></div>
+      <div class="form-stack">
+        <div>
+          <label class="field-label" for="emg-id">Flight</label>
+          <input id="emg-id" list="emg-flights" placeholder="Flight ID, e.g. AI-101" autocomplete="off" class="input-full">
+          <datalist id="emg-flights"></datalist>
+        </div>
+        <div>
+          <span class="field-label">Category</span>
+          <div id="emg-categories" class="chip-select" role="radiogroup" aria-label="Emergency category"></div>
+          <input id="emg-category" type="hidden" value="MEDICAL">
+        </div>
+        <button id="emg-declare" class="btn btn-lg btn-solid-danger">Declare emergency</button>
+      </div>
+      <p class="hint">Only flights that can still be rescheduled qualify. Fuel emergencies apply to arrivals. Holding arrivals burn fuel and become fuel emergencies automatically at 10%.</p>
+      <h3>Emergencies by category</h3>
+      <div id="emg-counts" class="chips"></div>
+    </section>
+    <section class="card col-a">
+      <div class="card-head"><h2>Fuel warnings</h2></div>
+      <div class="table-wrap"><table><thead><tr><th>Flight</th><th>Fuel</th><th>State</th></tr></thead><tbody id="emg-fuel"></tbody></table></div>
+    </section>
+    <section class="card col-b">
+      <div class="card-head"><h2>Active emergencies</h2></div>
+      <div class="table-wrap"><table><thead><tr><th>Flight</th><th>Category</th><th>State</th><th>ETA</th></tr></thead><tbody id="emg-active"></tbody></table></div>
+    </section>
+    <section class="card span-12">
+      <div class="card-head"><h2>Heap priority order</h2><span class="muted small">Max-heap: the flight at the top gets the next free runway</span></div>
+      <div class="table-wrap"><table><thead><tr><th>#</th><th>Flight</th><th>Priority</th><th>Fuel</th><th>Time</th><th>Type</th></tr></thead><tbody id="emg-heap"></tbody></table></div>
+    </section>
+    <section class="card span-12">
+      <div class="card-head"><h2>Emergency history</h2></div>
+      <div class="table-wrap"><table><thead><tr><th>Time</th><th>Flight</th><th>Category</th><th>Source</th><th>Was</th><th>Fuel</th><th>Status</th></tr></thead><tbody id="emg-history"></tbody></table></div>
+    </section>
+  </main>
+
+  <!-- ANALYTICS -->
+  <main id="tab-analytics" class="view hidden">
+    <section id="kpis" class="kpis" aria-label="Key performance indicators"></section>
+    <section class="card chart-card"><div class="card-head"><h2>Flights by status</h2></div><canvas id="ch-status" class="chart"></canvas></section>
+    <section class="card chart-card"><div class="card-head"><h2>Waiting flights over time</h2></div><canvas id="ch-queue" class="chart"></canvas></section>
+    <section class="card chart-card"><div class="card-head"><h2>Average delay (min)</h2></div><canvas id="ch-delay" class="chart"></canvas></section>
+    <section class="card chart-card"><div class="card-head"><h2>Runway and gate utilisation (%)</h2></div><canvas id="ch-util" class="chart"></canvas></section>
+    <section class="card chart-card"><div class="card-head"><h2>Emergencies by category</h2></div><canvas id="ch-emg" class="chart"></canvas></section>
+  </main>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="js/api.js?v=2.2"></script>
+  <script src="js/util.js?v=2.2"></script>
+  <script src="js/charts.js?v=2.2"></script>
+  <script src="js/details.js?v=2.2"></script>
+  <script src="js/radar.js?v=2.2"></script>
+  <script src="js/flights.js?v=2.2"></script>
+  <script src="js/queues.js?v=2.2"></script>
+  <script src="js/schedule.js?v=2.2"></script>
+  <script src="js/routes.js?v=2.2"></script>
+  <script src="js/runways.js?v=2.2"></script>
+  <script src="js/emergency.js?v=2.2"></script>
+  <script src="js/analytics.js?v=2.2"></script>
+  <script src="js/timeline.js?v=2.2"></script>
+  <script src="js/app.js?v=2.2"></script>
+</body>
+</html>
