@@ -94,6 +94,28 @@ public class FlightRegistry {
         return flights;
     }
 
+        /**
+     * Same as above, but DELAY uses the live delay the Flights table shows: a flight still waiting
+     * has been delayed for (clock - scheduled time) minutes, an emergency is never counted as delayed.
+     */
+    public Flight[] allSortedBy(SortField field, SortAlgorithm algorithm, int clockMinutes) {
+        if (field != SortField.DELAY) return allSortedBy(field, algorithm);
+        Flight[] flights = table.values();
+        Comparator<Flight> byLiveDelay = (a, b) -> {
+            int r = Integer.compare(liveDelay(b, clockMinutes), liveDelay(a, clockMinutes));
+            return r != 0 ? r : a.getFlightId().compareTo(b.getFlightId());
+        };
+        SortingAlgorithms.sort(flights, byLiveDelay, algorithm);
+        return flights;
+    }
+
+    /** Delay in minutes at this moment (waiting flights: time already spent past the schedule). */
+    public static int liveDelay(Flight f, int clockMinutes) {
+        boolean waiting = f.getStatus() == FlightStatus.WAITING || f.getStatus() == FlightStatus.SCHEDULED;
+        if (!waiting) return f.getDelayMinutes();
+        return f.getPriority() == Priority.EMERGENCY ? 0 : Math.max(0, clockMinutes - f.getScheduledTime());
+    }
+
     /** Binary search on the list sorted by time. Returns one flight with that time, or null. */
     public Flight searchByTime(int scheduledTime) {
         Flight[] sorted = allSortedBy(SortField.TIME);

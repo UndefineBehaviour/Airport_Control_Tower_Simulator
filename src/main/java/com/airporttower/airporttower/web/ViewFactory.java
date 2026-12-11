@@ -257,7 +257,7 @@ final class ViewFactory {
     /** All flights sorted by one of our four algorithms; also reports how long the sort took. */
     SortedFlightsView sorted(Simulator sim, SchedulePlan plan, SortField field, SortAlgorithm algorithm) {
         long start = System.nanoTime();
-        Flight[] sorted = sim.getRegistry().allSortedBy(field, algorithm);
+        Flight[] sorted = sim.getRegistry().allSortedBy(field, algorithm, sim.getClockMinutes());
         long micros = (System.nanoTime() - start) / 1000;
         int count = Math.min(sorted.length, MAX_SORTED_ROWS);
         FlightTelemetry[] out = new FlightTelemetry[count];
