@@ -93,11 +93,11 @@ See `AGENTS.md` section 4 and `docs/ARCHITECTURE.md` section 3.
 
 | Member | Module |
 |---|---|
-| Student 1 (Parth, leader) | Integration, statistics, analytics, testing, documents |
-| Student 2 | Flights, hashing, sorting |
-| Student 3 | Queues, lists, stack and undo, event log |
-| Student 4 | Scheduler, simulator, runway rules, emergencies, planning |
-| Student 5 | Graph, radar, flight tracking |
+| Parth | Integration, statistics, analytics, testing, documents |
+| Chandrakant | Flights, hashing, sorting |
+| Pauravi | Queues, lists, stack and undo, event log |
+| Mishthi | Scheduler, simulator, runway rules, emergencies, planning |
+| Dhanashree | Graph, radar, flight tracking |
 
 ## Versioning
 See `RELEASE_NOTES.md`. Tag a release with `git tag v2.0.0`.
