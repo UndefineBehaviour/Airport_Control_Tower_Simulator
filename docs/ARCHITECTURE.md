@@ -54,11 +54,11 @@ static/     index.html, css/tower.css (design system),
 
 | Member | Packages, classes and files |
 | --- | --- |
-| Student 1 (Parth) | `model` (shared classes), `engine/TowerStats`, `engine/AnalyticsRecorder`, `web/SimulationService`, `web/ViewFactory`, `web/dto/SimulationMapper`, `AirportTowerApplication`, `index.html`, `tower.css`, `app.js`, `analytics.js`, `charts.js`, pom, run.bat, docs |
-| Student 2 | `ds/sorting`, `ds/hash`, `engine/FlightRegistry`, `engine/FlightGenerator`, `web/FlightController` (add, random, cancel, remove, search, sort, hash table, lookup), `flights.js` (the Flights tab) |
-| Student 3 | `ds/stack`, `ds/queue`, `ds/list`, `ds/expr`, `engine/EventLogger`, `engine/UndoManager`, `engine/FlightQueues`, `web/QueueController` (queues, history, log filter), `queues.js` (the Queues tab) |
-| Student 4 | `ds/tree`, `engine/Scheduler`, `engine/Simulator`, `engine/RunwayManager`, `engine/DelayPredictor`, `engine/ConflictDetector`, `engine/EmergencyRecord`, `model/Runway*`, `model/EmergencyCategory`, `web/RunwayController`, `web/InsightController` (emergencies, timeline, schedule tree), `runways.js`, `emergency.js`, `timeline.js`, `schedule.js` (the Schedule tab) |
-| Student 5 | `ds/graph`, `engine/RouteService`, `engine/FlightTracker`, `engine/Radar*`, `web/RouteController` (graph, route runs, MST), `radar.js`, `details.js`, `routes.js` (the Routes tab) |
+| Parth | `model` (shared classes), `engine/TowerStats`, `engine/AnalyticsRecorder`, `web/SimulationService`, `web/ViewFactory`, `web/dto/SimulationMapper`, `AirportTowerApplication`, `index.html`, `tower.css`, `app.js`, `analytics.js`, `charts.js`, pom, run.bat, docs |
+| Chandrakant | `ds/sorting`, `ds/hash`, `engine/FlightRegistry`, `engine/FlightGenerator`, `web/FlightController` (add, random, cancel, remove, search, sort, hash table, lookup), `flights.js` (the Flights tab) |
+| Pauravi | `ds/stack`, `ds/queue`, `ds/list`, `ds/expr`, `engine/EventLogger`, `engine/UndoManager`, `engine/FlightQueues`, `web/QueueController` (queues, history, log filter), `queues.js` (the Queues tab) |
+| Mishthi | `ds/tree`, `engine/Scheduler`, `engine/Simulator`, `engine/RunwayManager`, `engine/DelayPredictor`, `engine/ConflictDetector`, `engine/EmergencyRecord`, `model/Runway*`, `model/EmergencyCategory`, `web/RunwayController`, `web/InsightController` (emergencies, timeline, schedule tree), `runways.js`, `emergency.js`, `timeline.js`, `schedule.js` (the Schedule tab) |
+| Dhanashree | `ds/graph`, `engine/RouteService`, `engine/FlightTracker`, `engine/Radar*`, `web/RouteController` (graph, route runs, MST), `radar.js`, `details.js`, `routes.js` (the Routes tab) |
 
 The assignment of the five new feature modules (tracking, runway rules, emergencies, analytics, timeline) follows the table above. Change it here if the group agrees on a different split.
 
