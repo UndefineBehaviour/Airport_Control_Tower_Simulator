@@ -86,7 +86,32 @@ Switch tabs by clicking them or with the keys 1 to 9.
 - **Timeline:** blocks are predicted runway slots; amber marks a predicted delay, red a conflict.
 
 ## 10. Screenshots and demo video
-Add screenshots of each tab to `docs/screenshots/` and link them here, and add the demo video link.
+1. Dashboard
+<img width="1917" height="861" alt="DashBoard" src="https://github.com/user-attachments/assets/4657cf0d-8d1a-4490-90f2-aef48dcbdbbf" />
+
+2. Radar
+<img width="1917" height="936" alt="Screenshot 2026-12-12 111234" src="https://github.com/user-attachments/assets/11bcced2-b629-473c-9623-5b681b451281" />
+
+3. Flights
+<img width="1917" height="971" alt="Flight" src="https://github.com/user-attachments/assets/a2ddcad0-d027-4631-a05a-c00978d18078" />
+
+4. Queues
+<img width="1917" height="866" alt="Queue" src="https://github.com/user-attachments/assets/4541c346-4134-4213-b090-628d11f7b0db" />
+
+5. Schedule
+<img width="1917" height="942" alt="Screenshot 2026-12-12 111506" src="https://github.com/user-attachments/assets/541ab25a-e094-48b4-95f1-a9e81ecd74d1" />
+
+6. Routes
+<img width="1917" height="973" alt="Route" src="https://github.com/user-attachments/assets/ac57cc60-7b2a-4e08-bffa-831c19cae0e9" />
+
+7. Runways
+<img width="1917" height="725" alt="Runways" src="https://github.com/user-attachments/assets/f16aa3d3-d878-489e-80b7-e51aa8c6acd0" />
+
+8. Emergencies
+<img width="1917" height="747" alt="Emergency" src="https://github.com/user-attachments/assets/f3de538f-2d9b-4d92-b179-c68e22fa73e3" />
+
+9. Analystics
+<img width="1917" height="821" alt="Analytics" src="https://github.com/user-attachments/assets/248297b4-5975-49ba-8362-b8fbd3caaa7e" />
 
 ## 11. Team contributions
 See `AGENTS.md` section 4 and `docs/ARCHITECTURE.md` section 3.
