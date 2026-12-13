@@ -6,7 +6,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://airport-control-tower-simulator.onrender.com/"
+      "destination": "https://airport-control-tower-simulator.onrender.com//api/:path*"
     }
   ]
 }
