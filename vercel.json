@@ -1,0 +1,13 @@
+{
+  "framework": null,
+  "installCommand": null,
+  "buildCommand": null,
+  "outputDirectory": "src/main/resources/static",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://airport-control-tower-simulator.onrender.com/"
+    }
+  ]
+}
+
