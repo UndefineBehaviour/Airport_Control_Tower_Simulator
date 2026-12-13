@@ -113,5 +113,16 @@ Switch tabs by clicking them or with the keys 1 to 9.
 9. Analystics
 <img width="1917" height="821" alt="Analytics" src="https://github.com/user-attachments/assets/248297b4-5975-49ba-8362-b8fbd3caaa7e" />
 
+## 11. Team contributions
+See `AGENTS.md` section 4 and `docs/ARCHITECTURE.md` section 3.
+
+| Member | Module |
+|---|---|
+| Parth | Integration, statistics, analytics, testing, documents |
+| Chandrakant | Flights, hashing, sorting |
+| Pauravi | Queues, lists, stack and undo, event log |
+| Mishthi | Scheduler, simulator, runway rules, emergencies, planning |
+| Dhanashree | Graph, radar, flight tracking |
+
 ## Versioning
 See `RELEASE_NOTES.md`. Tag a release with `git tag v2.0.0`.
